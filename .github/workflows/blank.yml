@@ -10,6 +10,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Ekstrak zip proyek
+        run: |
+          ZIP=$(ls XAPerformanceTools*.zip 2>/dev/null | head -n1)
+          if [ -z "$ZIP" ]; then
+            echo "Zip XAPerformanceTools*.zip tidak ditemukan di root repo"
+            exit 1
+          fi
+          echo "Memakai zip: $ZIP"
+          rm -rf _src
+          unzip -q "$ZIP" -d _src
+          GR=$(find _src -name gradlew -type f | head -n1)
+          if [ -z "$GR" ]; then
+            echo "gradlew tidak ada di dalam zip"
+            exit 1
+          fi
+          cp -r "$(dirname "$GR")"/. .
+          rm -rf _src
+          test -f gradlew || { echo "gradlew tetap tidak ada setelah ekstrak"; ls -la; exit 1; }
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
